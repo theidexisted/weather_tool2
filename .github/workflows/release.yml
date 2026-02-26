@@ -1,0 +1,81 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Generate ICO from PNG
+        shell: pwsh
+        run: |
+          # 使用 ImageMagick (预装在 windows-latest) 将 PNG 转为 ICO
+          magick rs/assets/icon.png rs/assets/icon.ico
+
+      - name: Build release
+        working-directory: rs
+        run: cargo build --release
+
+      - name: Package release
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}"
+          Copy-Item "rs\target\release\weather_tool.exe" "weather_tool.exe"
+          Compress-Archive -Path "weather_tool.exe" -DestinationPath "weather_tool_windows_${version}.zip"
+
+      - name: Upload to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: weather_tool_windows_*.zip
+          generate_release_notes: true
+
+  build-linux:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            libdbus-1-dev \
+            libxkbcommon-dev \
+            libwayland-dev \
+            libxdo-dev \
+            pkg-config
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release
+        working-directory: rs
+        run: cargo build --release
+
+      - name: Package release
+        run: |
+          VERSION="${{ github.ref_name }}"
+          cp rs/target/release/weather_tool weather_tool
+          tar -czf "weather_tool_linux_${VERSION}.tar.gz" weather_tool
+
+      - name: Upload to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: weather_tool_linux_*.tar.gz
+          generate_release_notes: true

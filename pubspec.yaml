@@ -1,0 +1,26 @@
+name: weather_tool
+description: Windows天气异常提醒工具，系统托盘常驻，定时检查天气并弹出通知。
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  system_tray: ^2.0.3
+  local_notifier: ^0.1.6
+  launch_at_startup: ^0.3.1
+  window_manager: ^0.4.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
